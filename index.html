@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadence — Automated Study &amp; Revision Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <button type="button" class="icon-btn" id="mobileMenuBtn" aria-label="Open navigation">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M2.5 4.5H15.5M2.5 9H15.5M2.5 13.5H15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+        </svg>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="1.5" y="1.5" width="5.5" height="5.5" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="9" y="1.5" width="5.5" height="5.5" fill="#2563EB"/>
+            <rect x="1.5" y="9" width="5.5" height="5.5" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="9" y="9" width="5.5" height="5.5" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </span>
+        <span class="brand-name">Cadence</span>
+      </div>
+      <button type="button" class="mobile-timer-pill mono" id="mobileTimerPill" aria-label="Toggle Pomodoro panel">
+        <span class="status-dot" id="mobileTimerDot"></span>
+        <span id="mobileTimerDisplay">25:00</span>
+      </button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Sidebar">
+      <div class="sidebar-top">
+        <div class="brand-row">
+          <div class="brand-left">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="1.5" y="1.5" width="5.5" height="5.5" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="9" y="1.5" width="5.5" height="5.5" fill="#2563EB"/>
+                <rect x="1.5" y="9" width="5.5" height="5.5" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="9" y="9" width="5.5" height="5.5" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </span>
+            <span class="brand-name">Cadence</span>
+          </div>
+          <span class="brand-tag mono">TERM 26</span>
+          <button type="button" class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="nav-list" aria-label="Main Navigation">
+          <div class="nav-section-label">Workspace</div>
+          <button type="button" class="nav-item active" data-view="schedule">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="3" width="12" height="11" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M2 6.5H14M5.5 1.5V4M10.5 1.5V4" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+            </span>
+            <span class="nav-label">Today's Schedule</span>
+            <span class="nav-count mono" id="navCountSchedule">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="syllabus">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <path d="M2.5 3.5H13.5M2.5 8H13.5M2.5 12.5H9.5" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+            </span>
+            <span class="nav-label">Syllabus Manager</span>
+            <span class="nav-count mono" id="navCountSyllabus">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="revision">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <path d="M13.5 8A5.5 5.5 0 1 1 11.8 4.1M13.5 2.5V5.5H10.5" stroke="currentColor" stroke-width="1.4"/>
+              </svg>
+            </span>
+            <span class="nav-label">Revision Queue</span>
+            <span class="nav-count mono" id="navCountRevision">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-exams">
+          <div class="nav-section-label">Exam Countdowns</div>
+          <div class="exam-mini-list" id="sidebarExamList"></div>
+        </div>
+      </div>
+
+      <!-- Minimalist Pomodoro Timer -->
+      <section class="pomodoro-card" aria-label="Pomodoro Timer">
+        <div class="pomodoro-header">
+          <span class="pomodoro-title">Pomodoro</span>
+          <div class="pomodoro-modes" role="tablist" aria-label="Timer mode">
+            <button type="button" class="mode-btn active" id="modeFocusBtn" data-mode="focus">25m</button>
+            <button type="button" class="mode-btn" id="modeBreakBtn" data-mode="break">5m</button>
+          </div>
+        </div>
+        <div class="pomodoro-time mono" id="pomodoroDisplay">25:00</div>
+        <div class="pomodoro-progress-track">
+          <div class="pomodoro-progress-fill" id="pomodoroProgress"></div>
+        </div>
+        <div class="pomodoro-task-label" id="pomodoroTaskLabel">No active block selected</div>
+        <div class="pomodoro-controls">
+          <button type="button" class="btn btn-primary btn-sm pomodoro-toggle-btn" id="pomodoroToggleBtn">Start</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="pomodoroResetBtn" aria-label="Reset timer">Reset</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Action Bar -->
+      <header class="page-header">
+        <div class="page-header-left">
+          <div class="breadcrumb mono" id="pageBreadcrumb">CADENCE / SCHEDULE</div>
+          <h1 class="page-title" id="pageTitle">Today's Schedule</h1>
+        </div>
+        <div class="page-header-actions">
+          <span class="header-date mono" id="headerDateLabel"></span>
+          <button type="button" class="btn btn-secondary" id="rescheduleMissedBtn">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 8A5.5 5.5 0 0 1 12.2 4.4M13.5 8A5.5 5.5 0 0 1 3.8 11.6" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M12.5 2V4.8H9.7M3.5 14V11.2H6.3" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            <span>Reschedule Missed</span>
+            <span class="badge-count mono" id="missedCountBadge">0</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="quickAddTopicBtn">+ Add Topic</button>
+        </div>
+      </header>
+
+      <!-- Live Feedback Banner -->
+      <div class="status-toast" id="statusToast" role="status" aria-live="polite" hidden></div>
+
+      <!-- View 1: Today's Schedule -->
+      <section class="view-section active" id="view-schedule" aria-label="Today's Schedule">
+        <!-- Swiss-Grid Metrics Strip -->
+        <div class="metrics-grid" id="scheduleMetricsGrid"></div>
+
+        <!-- Missed Tasks Alert Strip (shown when missed blocks exist) -->
+        <section class="panel missed-panel" id="missedPanel" hidden>
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span class="panel-dot panel-dot-warn" aria-hidden="true"></span>
+              <h2 class="panel-title">Overdue &amp; Missed Blocks</h2>
+              <span class="panel-meta mono" id="missedPanelMeta">0 blocks behind</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="rescheduleMissedInlineBtn">Reschedule Missed</button>
+          </div>
+          <div class="block-list" id="missedBlockList"></div>
+        </section>
+
+        <!-- Today's Active Queue -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title" id="selectedDayHeading">Today's Queue</h2>
+              <span class="panel-meta mono" id="todayQueueMeta">0 blocks</span>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="jumpToTodayBtn" hidden>Back to Today</button>
+            </div>
+          </div>
+          <div class="block-list" id="todayBlockList"></div>
+        </section>
+
+        <!-- 7-Day Load Distribution -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">7-Day Load Distribution</h2>
+              <span class="panel-meta mono" id="capacityCapMeta">Daily Cap: 240m</span>
+            </div>
+          </div>
+          <div class="week-grid" id="weekDistributionGrid"></div>
+        </section>
+      </section>
+
+      <!-- View 2: Syllabus Manager -->
+      <section class="view-section" id="view-syllabus" aria-label="Syllabus Manager">
+        <!-- Syllabus Input Form -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Add Syllabus Topic</h2>
+              <span class="panel-meta">Auto-schedules initial study + Day 1, Day 3, Day 7 spaced reviews</span>
+            </div>
+          </div>
+          <form class="syllabus-form" id="syllabusForm" novalidate>
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="field-label" for="inputSubject">Subject</label>
+                <input
+                  type="text"
+                  id="inputSubject"
+                  name="subject"
+                  class="field-input"
+                  placeholder="e.g. CS 301 · Operating Systems"
+                  list="subjectSuggestions"
+                  required
+                >
+                <datalist id="subjectSuggestions"></datalist>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="inputTopic">Topic Name</label>
+                <input
+                  type="text"
+                  id="inputTopic"
+                  name="topic"
+                  class="field-input"
+                  placeholder="e.g. Distributed Consensus & Raft"
+                  required
+                >
+              </div>
+
+              <div class="form-field">
+                <label class="field-label">Difficulty (1–5)</label>
+                <div class="difficulty-selector" id="difficultySelector" role="radiogroup" aria-label="Difficulty level">
+                  <button type="button" class="diff-btn" data-val="1">1</button>
+                  <button type="button" class="diff-btn" data-val="2">2</button>
+                  <button type="button" class="diff-btn active" data-val="3">3</button>
+                  <button type="button" class="diff-btn" data-val="4">4</button>
+                  <button type="button" class="diff-btn" data-val="5">5</button>
+                </div>
+                <input type="hidden" id="inputDifficulty" name="difficulty" value="3">
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="inputExamDate">Exam Date</label>
+                <input type="date" id="inputExamDate" name="examDate" class="field-input mono" required>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <div class="form-error" id="formError" role="alert" hidden></div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add &amp; Auto-Schedule</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Subjects Overview -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Subjects &amp; Topics</h2>
+              <span class="panel-meta mono" id="syllabusSummaryMeta">0 subjects · 0 topics</span>
+            </div>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="rebalanceBtn">Rebalance Upcoming</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="resetDemoBtn">Reset Demo Data</button>
+            </div>
+          </div>
+          <div class="subjects-container" id="subjectsContainer"></div>
+        </section>
+      </section>
+
+      <!-- View 3: Revision Queue -->
+      <section class="view-section" id="view-revision" aria-label="Revision Queue">
+        <div class="filter-bar">
+          <div class="filter-pills" id="revisionFilterBar" role="tablist" aria-label="Filter revision queue">
+            <button type="button" class="filter-pill active" data-filter="all">All Reviews</button>
+            <button type="button" class="filter-pill" data-filter="D1">Day 1</button>
+            <button type="button" class="filter-pill" data-filter="D3">Day 3</button>
+            <button type="button" class="filter-pill" data-filter="D7">Day 7</button>
+            <button type="button" class="filter-pill" data-filter="completed">Completed</button>
+          </div>
+          <span class="filter-summary mono" id="revisionSummaryMeta">0 blocks</span>
+        </div>
+
+        <div class="revision-groups" id="revisionGroupsContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
